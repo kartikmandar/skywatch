@@ -1,0 +1,4 @@
+certifi>=2026.11.20
+ephem==4.2.1
+matplotlib>=3.10,<4
+rasterio==1.5.2

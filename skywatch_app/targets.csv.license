@@ -1,0 +1,10 @@
+SPDX-FileCopyrightText: 2023 Mattia Verga
+SPDX-License-Identifier: CC-BY-SA-4.0
+
+Source: https://github.com/mattiaverga/OpenNGC
+Contributors: https://github.com/mattiaverga/OpenNGC/blob/be3cd6c5498806a2fbb2f7e0452ef802dbb02be0/AUTHORS
+Southern additions: https://github.com/mattiaverga/OpenNGC/blob/be3cd6c5498806a2fbb2f7e0452ef802dbb02be0/database_files/NGC.csv
+Licence: https://creativecommons.org/licenses/by-sa/4.0/
+
+This is a curated selection of J2000 object centres adapted from OpenNGC.
+Sky Watch chooses the display names, group, and imaging filter flags.

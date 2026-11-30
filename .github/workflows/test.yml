@@ -1,0 +1,42 @@
+name: Sky Watch tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run source tests with radar support
+        run: |
+          python -m pip install -r requirements.txt build
+          python -m unittest -q
+      - name: Build and inspect distributions
+        run: |
+          python -m build --outdir "$RUNNER_TEMP/skywatch-dist"
+          python tools/check_distributions.py "$RUNNER_TEMP/skywatch-dist"
+      - name: Exercise the base wheel from an empty directory
+        run: |
+          python -m venv "$RUNNER_TEMP/skywatch-test"
+          . "$RUNNER_TEMP/skywatch-test/bin/activate"
+          python -m pip install "$RUNNER_TEMP"/skywatch-dist/*.whl
+          python -m pip check
+          python -c "from importlib.util import find_spec; assert find_spec('rasterio') is None"
+          mkdir "$RUNNER_TEMP/skywatch-example"
+          cd "$RUNNER_TEMP/skywatch-example"
+          skywatch example-profile > site.json
+          python -m json.tool site.json > /dev/null
+          skywatch demo --output-dir demo > report.md
+          grep -q 'Rain verification unavailable' report.md
+          test -n "$(find demo -name '*.md' -print)"
+          test -n "$(find demo -name '*.png' -print)"

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.local.json
+*.local.md
+.env
+.env.*
+.DS_Store
+private/
+reports/
+sites/
+skywatch-demo/
+build/
+dist/
+*.egg-info/

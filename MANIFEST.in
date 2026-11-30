@@ -1,0 +1,9 @@
+include README.md INSTALL.md THIRD_PARTY.md CHANGELOG.md CONTRIBUTING.md LICENSE requirements.txt
+include config.json skywatch.py demo_replay.py
+include test_astronomy.py test_providers.py test_replays.py test_skywatch.py
+include tools/check_distributions.py
+prune .venv
+prune reports
+prune private
+prune sites
+global-exclude *.local.json *.local.md __pycache__ *.pyc .DS_Store .env .env.*

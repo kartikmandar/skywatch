@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "site_id": "sydney",
+  "provider_preset": "global",
+  "location": "Sydney example",
+  "latitude": -33.87,
+  "longitude": 151.21,
+  "timezone": "Australia/Sydney",
+  "skyline": [[45, 18], [135, 22], [225, 35], [315, 24]]
+}
