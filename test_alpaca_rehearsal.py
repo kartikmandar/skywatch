@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from skywatch_app import alpaca_rehearsal, observatory
 
@@ -12,7 +13,8 @@ from skywatch_app import alpaca_rehearsal, observatory
 class AlpacaRehearsalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rehearsal = alpaca_rehearsal.rehearse()
+        with patch("socket.getfqdn", side_effect=AssertionError("unexpected reverse DNS")):
+            cls.rehearsal = alpaca_rehearsal.rehearse()
         cls.scenarios = {row["name"]: row for row in cls.rehearsal["scenarios"]}
 
     def test_weather_faults_match_the_outgoing_monitor(self):

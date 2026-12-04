@@ -4,10 +4,10 @@ import json
 import re
 import socket
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from ipaddress import ip_address
 from itertools import count
-from socketserver import TCPServer
+from socketserver import TCPServer, ThreadingMixIn
 from urllib.parse import parse_qsl, urlsplit
 from uuid import UUID, uuid4
 
@@ -62,7 +62,16 @@ def device_state(gate):
     return [{"Name": "IsSafe", "Value": is_safe}, {"Name": "TimeStamp", "Value": stamp}]
 
 
-class MonitorServer(ThreadingHTTPServer):
+class NumericHTTPServer(HTTPServer):
+    def server_bind(self):
+        # HTTPServer resolves a hostname here. Keep this numeric listener independent of DNS.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+class MonitorServer(ThreadingMixIn, NumericHTTPServer):
+    daemon_threads = True
+
     def __init__(self, address, archive, site_id, *, device_id=None, clock=None):
         host, port = address
         ip = ip_address(host)
@@ -75,11 +84,6 @@ class MonitorServer(ThreadingHTTPServer):
         self.device_id = str(UUID(device_id) if device_id is not None else uuid4())
         self.transactions = count(1)
         super().__init__((str(ip), port), MonitorRequest)
-
-    def server_bind(self):
-        # HTTPServer resolves a hostname here. Keep this numeric listener independent of DNS.
-        TCPServer.server_bind(self)
-        self.server_name, self.server_port = self.server_address[:2]
 
     def gate(self):
         return observatory.evaluate(self.archive, self.site_id, now=self.clock() if self.clock else None)

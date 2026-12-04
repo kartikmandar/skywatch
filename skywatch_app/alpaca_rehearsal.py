@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -92,7 +92,7 @@ def rehearse():
     scenarios = []
     with TemporaryDirectory(prefix="skywatch-alpaca-rehearsal-") as directory:
         archive = Path(directory) / SITE
-        fixture = HTTPServer(("127.0.0.1", 0), FixtureRequest)
+        fixture = alpaca_monitor.NumericHTTPServer(("127.0.0.1", 0), FixtureRequest)
         fixture.devices = devices
         with loopback(fixture) as sensor_url:
             monitor = alpaca_monitor.MonitorServer(("127.0.0.1", 0), archive, SITE, clock=devices.clock)
