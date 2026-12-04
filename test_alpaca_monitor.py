@@ -6,7 +6,7 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from http.client import HTTPConnection
 from pathlib import Path
-from queue import Queue
+from queue import Empty, Queue
 from threading import Thread
 from uuid import UUID
 
@@ -128,12 +128,17 @@ class AlpacaMonitorTests(unittest.TestCase):
         command = [sys.executable, str(launcher), "observatory", "serve-alpaca", "--site", str(SYDNEY_PROFILE),
                    "--data-dir", str(self.root), "--port", "0", "--device-id", DEVICE_ID]
         output = Queue()
-        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+        diagnostics = self.root / "monitor-stderr.log"
+        with (diagnostics.open("wb") as errors,
+              subprocess.Popen(command, stdout=subprocess.PIPE, stderr=errors, text=True) as process):
             reader = Thread(target=lambda: output.put(process.stdout.readline()), daemon=True)
             reader.start()
             try:
-                line = output.get(timeout=10).strip()
-                self.assertIn("http://127.0.0.1:", line)
+                try:
+                    line = output.get(timeout=30).strip()
+                except Empty:
+                    self.fail("SafetyMonitor readiness timed out. " + diagnostics.read_text(encoding="utf-8", errors="replace"))
+                self.assertIn("http://127.0.0.1:", line, diagnostics.read_text(encoding="utf-8", errors="replace"))
                 port = int(line.rsplit(":", 1)[1])
                 self.assertIs(request(port, DEVICE + "issafe")[2]["Value"], False)
                 self.now = datetime.now(UTC)

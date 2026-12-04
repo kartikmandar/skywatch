@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from datetime import UTC, datetime, timedelta
 from math import radians
@@ -100,8 +101,11 @@ class AdvisorySourceTests(unittest.TestCase):
             self.assertEqual(first_source["requested_utc"], cached_source["requested_utc"])
             self.assertTrue(cached_source["cached"])
             self.assertFalse(refreshed_source["cached"])
-            self.assertEqual(S_IMODE(cache.stat().st_mode), 0o700)
-            self.assertEqual(S_IMODE(next(cache.iterdir()).stat().st_mode), 0o600)
+            cache_file, = cache.iterdir()
+            self.assertTrue(cache_file.is_file())
+            if os.name == "posix":
+                self.assertEqual(S_IMODE(cache.stat().st_mode), 0o700)
+                self.assertEqual(S_IMODE(cache_file.stat().st_mode), 0o600)
 
     def test_astro_levels_and_aod_keep_native_units_and_valid_times(self):
         astro = {"product": "astro", "init": "2026120118", "dataseries": [

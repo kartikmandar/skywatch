@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import os
 import shutil
 import sqlite3
 import unittest
@@ -78,7 +79,9 @@ class CaptureTests(unittest.TestCase):
         self.assertIn("M31 / luminance · 2/8 min, 6 min remaining · 4 usable frames", progress)
         self.assertIn("M33 / luminance · 2 min recorded · 2 usable frames", progress)
         ledger = self.archive / "capture.sqlite3"
-        self.assertEqual(ledger.stat().st_mode & 0o777, 0o600)
+        self.assertTrue(ledger.is_file())
+        if os.name == "posix":
+            self.assertEqual(ledger.stat().st_mode & 0o777, 0o600)
         self.archive = self.root / "other_site"
         self.assertIn("No capture goals", self.command("capture", "progress"))
 
