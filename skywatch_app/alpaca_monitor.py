@@ -7,6 +7,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from itertools import count
+from socketserver import TCPServer
 from urllib.parse import parse_qsl, urlsplit
 from uuid import UUID, uuid4
 
@@ -74,6 +75,11 @@ class MonitorServer(ThreadingHTTPServer):
         self.device_id = str(UUID(device_id) if device_id is not None else uuid4())
         self.transactions = count(1)
         super().__init__((str(ip), port), MonitorRequest)
+
+    def server_bind(self):
+        # HTTPServer resolves a hostname here. Keep this numeric listener independent of DNS.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def gate(self):
         return observatory.evaluate(self.archive, self.site_id, now=self.clock() if self.clock else None)

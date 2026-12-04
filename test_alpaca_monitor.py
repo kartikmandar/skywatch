@@ -8,6 +8,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Thread
+from unittest.mock import patch
 from uuid import UUID
 
 from skywatch_app import alpaca_monitor, observatory
@@ -123,9 +124,21 @@ class AlpacaMonitorTests(unittest.TestCase):
             with self.subTest(address=address, port=port), self.assertRaises(ValueError):
                 alpaca_monitor.MonitorServer((address, port), self.archive, SITE)
 
+    def test_numeric_listener_binds_without_reverse_dns(self):
+        with patch("socket.getfqdn", side_effect=AssertionError("unexpected reverse DNS")):
+            port = self.start_server()
+        self.assertIs(request(port, DEVICE + "issafe")[2]["Value"], False)
+
     def test_source_cli_starts_read_only_loopback_monitor(self):
         launcher = Path(__file__).resolve().with_name("skywatch.py")
-        command = [sys.executable, str(launcher), "observatory", "serve-alpaca", "--site", str(SYDNEY_PROFILE),
+        diagnostic_launcher = (
+            "import faulthandler, runpy, sys\n"
+            "faulthandler.dump_traceback_later(15)\n"
+            "sys.argv = sys.argv[1:]\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n"
+        )
+        command = [sys.executable, "-c", diagnostic_launcher, str(launcher),
+                   "observatory", "serve-alpaca", "--site", str(SYDNEY_PROFILE),
                    "--data-dir", str(self.root), "--port", "0", "--device-id", DEVICE_ID]
         output = Queue()
         diagnostics = self.root / "monitor-stderr.log"
