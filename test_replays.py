@@ -107,6 +107,31 @@ class CataniaReplayTests(unittest.TestCase):
         self.assertEqual(assessment["outdoor_call"], "BRING IT IN BEFORE BED")
         self.assertGreaterEqual(assessment["best_weather_window"][0], CATANIA_BEDTIME + timedelta(hours=1))
 
+    def test_waiting_for_an_advisory_cannot_make_stale_radar_look_fresh(self):
+        self.radar_frame["time"] = CATANIA_BEDTIME - timedelta(minutes=19)
+        finished = CATANIA_BEDTIME + timedelta(minutes=2)
+        moments = iter((CATANIA_BEDTIME, CATANIA_BEDTIME, finished))
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return next(moments).astimezone(tz)
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "config.json").write_text(json.dumps(CATANIA))
+            with (patch.object(skywatch, "datetime", Clock),
+                  patch.object(skywatch, "get_data", return_value=(self.forecast, {})),
+                  patch.object(skywatch.advisories, "sky_quality", return_value={}),
+                  patch.object(skywatch.advisories, "quality_lines", return_value=[]),
+                  redirect_stdout(StringIO())):
+                skywatch.main(["bedtime", "--sky-quality", "--checks", "clear", "--can-retrieve"], source_dir=root)
+            run, = history.forecasts(root / "reports", CATANIA_NIGHT)
+            saved = history.read_json(run)
+            self.assertEqual(datetime.fromisoformat(saved["exposure"][0]), finished)
+            self.assertEqual(saved["assessment"]["rain_verification"], "stale")
+            self.assertEqual(saved["assessment"]["outdoor_call"], "BRING IT IN BEFORE BED")
+
 
 class GlobalReplayTests(unittest.TestCase):
     def test_forecast_only_bedtime_uses_no_regional_sources(self):

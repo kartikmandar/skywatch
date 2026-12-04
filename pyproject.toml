@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "catania-skywatch"
-version = "0.1.0"
+version = "0.2.0b1"
 description = "Local weather and target planning for night-sky imaging"
 readme = "INSTALL.md"
 license = "Apache-2.0 AND CC-BY-SA-4.0"
@@ -14,18 +14,22 @@ dependencies = [
     "certifi>=2026.11.20",
     "ephem==4.2.1",
     "matplotlib>=3.10,<4",
+    "pillow",
     "tzdata",
 ]
 
 [project.optional-dependencies]
 radar = ["numpy", "rasterio==1.5.2"]
+fits = ["astropy"]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1"]
+push = ["http-ece>=1.2.1,<2", "py-vapid>=1.9,<2", "cryptography>=43"]
 
 [project.scripts]
-skywatch = "skywatch_app.cli:main"
+skywatch = "skywatch_app.cli:entrypoint"
 
 [tool.setuptools]
 packages = ["skywatch_app"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-skywatch_app = ["defaults.json", "targets.csv", "targets.csv.license", "examples/sydney.json"]
+skywatch_app = ["defaults.json", "targets.csv", "targets.csv.license", "examples/sydney.json", "web_assets/*.html", "web_assets/*.css", "web_assets/*.js", "web_assets/*.png", "web_assets/*.webmanifest"]

@@ -1,0 +1,27 @@
+name: skywatch
+
+services:
+  skywatch:
+    build:
+      context: .
+      args:
+        SKYWATCH_BUILD_EXTRAS: ${SKYWATCH_BUILD_EXTRAS:-web,radar,fits,push}
+    environment:
+      SKYWATCH_ORIGIN: "${SKYWATCH_ORIGIN:?Set SKYWATCH_ORIGIN to the HTTPS origin used by Tailscale Serve}"
+      SKYWATCH_TAILSCALE_USERS: "${SKYWATCH_TAILSCALE_USERS:?Set SKYWATCH_TAILSCALE_USERS to the allowed Tailscale identities}"
+    ports:
+      - "127.0.0.1:${SKYWATCH_PORT:-8791}:8080"
+    volumes:
+      - skywatch-data:/data
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  skywatch-data:

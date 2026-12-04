@@ -51,12 +51,12 @@ def forecast_models(config):
     return MODELS if uses_local_weather(config) else GLOBAL_MODELS
 
 
-def fetch(url, *, headers=None, body=None, limit=5_000_000, context=None):
+def fetch(url, *, headers=None, body=None, limit=5_000_000, context=None, timeout=12):
     headers = {"User-Agent": "CataniaSkyWatch/1.0", **(headers or {})}
     if body is not None:
         headers["Content-Type"] = "application/json"
         body = json.dumps(body).encode()
-    with urlopen(Request(url, data=body, headers=headers), timeout=12, context=context) as response:
+    with urlopen(Request(url, data=body, headers=headers), timeout=timeout, context=context) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
         raise ValueError("response exceeds the permitted size")

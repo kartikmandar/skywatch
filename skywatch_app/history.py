@@ -19,13 +19,16 @@ OBSERVATION_FIELDS = {
 
 
 def atomic_write(path, content):
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
-        temporary = Path(file.name)
-        try:
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False,
+        ) as file:
+            temporary = Path(file.name)
             file.write(content)
-            file.flush()
-            temporary.replace(path)
-        finally:
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
             temporary.unlink(missing_ok=True)
 
 
@@ -34,7 +37,7 @@ def write_json(path, payload):
 
 
 def read_json(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def forecasts(root, night):
@@ -126,7 +129,8 @@ def forecast_summary(path, run, zone):
     assessment = run.get("assessment", {})
     verdict = assessment.get("outdoor_call")
     if not verdict:
-        verdict = next((line.split("**")[1].rstrip(".") for line in markdown.read_text().splitlines()
+        verdict = next((line.split("**")[1].rstrip(".")
+                        for line in markdown.read_text(encoding="utf-8").splitlines()
                         if line.startswith("**") and line.count("**") >= 2), "call unavailable")
     generated = datetime.fromisoformat(run["generated_utc"]).astimezone(zone)
     start, end = run_exposure(run)

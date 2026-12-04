@@ -1,0 +1,8 @@
+.DS_Store
+.build-env/
+__pycache__/
+node_modules/
+src-tauri/binaries/
+src-tauri/target/
+macos-preview/
+.macos-stage.*/

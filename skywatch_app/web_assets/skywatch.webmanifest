@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "Sky Watch",
+  "short_name": "Sky Watch",
+  "start_url": "/#tonight",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#121419",
+  "theme_color": "#121419",
+  "icons": [
+    { "src": "/assets/skywatch-icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

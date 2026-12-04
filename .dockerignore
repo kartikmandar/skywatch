@@ -1,0 +1,19 @@
+# Deny everything except the build metadata and the installed package.
+# Local config, environment files, reports, profiles, credentials, and
+# desktop sources and artifacts are all outside this allowlist.
+**
+!Dockerfile
+!pyproject.toml
+!INSTALL.md
+!LICENSE
+!THIRD_PARTY.md
+!skywatch_app/*.py
+!skywatch_app/defaults.json
+!skywatch_app/targets.csv
+!skywatch_app/targets.csv.license
+!skywatch_app/examples/sydney.json
+!skywatch_app/web_assets/*.html
+!skywatch_app/web_assets/*.css
+!skywatch_app/web_assets/*.js
+!skywatch_app/web_assets/*.png
+!skywatch_app/web_assets/*.webmanifest

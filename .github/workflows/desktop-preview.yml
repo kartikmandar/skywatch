@@ -1,0 +1,70 @@
+name: Sky Watch desktop preview
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: macos-arm64
+            sidecar: skywatch-backend-aarch64-apple-darwin
+            artifact: desktop/macos-preview/*.dmg
+          - os: ubuntu-24.04
+            platform: linux-x64
+            sidecar: skywatch-backend-x86_64-unknown-linux-gnu
+            artifact: desktop/src-tauri/target/release/bundle/deb/*.deb
+          - os: windows-2025
+            platform: windows-x64
+            sidecar: skywatch-backend-x86_64-pc-windows-msvc.exe
+            artifact: desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install Linux webview build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential file libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Freeze and test the Python backend
+        run: |
+          python -m pip install '.[web]' 'pyinstaller==6.22.3'
+          python desktop/python/build_backend.py --source .
+          python desktop/python/smoke_backend.py 'desktop/src-tauri/binaries/${{ matrix.sidecar }}'
+      - name: Build the local macOS disk image
+        if: runner.os == 'macOS'
+        working-directory: desktop
+        run: ./make-macos-preview.sh
+      - name: Build the Linux package
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run tauri -- build --bundles deb --ci
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run tauri -- build --bundles nsis --target x86_64-pc-windows-msvc --ci
+      - name: Save preview package
+        uses: actions/upload-artifact@v7
+        with:
+          name: skywatch-desktop-${{ matrix.platform }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

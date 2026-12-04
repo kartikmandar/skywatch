@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sky Watch</title>
+  <link rel="manifest" href="/assets/skywatch.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/skywatch-icon.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/horizon-trace.js"></script>
+  <script defer src="/assets/xisf-metadata.js"></script>
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#tonight">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Sky Watch</span>
+        </a>
+        <nav class="tabs" aria-label="Dashboard">
+          <a href="#tonight" data-view="tonight" aria-current="page">Tonight</a>
+          <a href="#bedtime" data-view="bedtime">Bedtime</a>
+          <a href="#week" data-view="week">Week</a>
+          <a href="#review" data-view="review">Review</a>
+          <a href="#history" data-view="history">History</a>
+          <a href="#sites" data-view="sites">Sites</a>
+        </nav>
+        <div class="site-control">
+          <label for="active-site" class="visually-hidden">Observing site</label>
+          <select id="active-site"><option value="">Sydney demo</option></select>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="startup-error" class="notice notice-error" role="alert" hidden></div>
+      <section id="view-night" aria-labelledby="night-title">
+        <div class="page-head">
+          <div>
+            <h1 id="night-title">Tonight</h1>
+            <p id="night-subtitle" class="subtle">Loading the sample observing night…</p>
+          </div>
+          <div class="toolbar">
+            <a id="night-setup" class="button" href="#sites" hidden>Add site</a>
+            <button type="button" class="button primary" id="night-refresh" hidden>Run forecast</button>
+          </div>
+        </div>
+        <form id="bedtime-controls" class="panel bedtime-controls" hidden>
+          <div>
+            <label for="manual-checks">Manual weather checks</label>
+            <select id="manual-checks">
+              <option value="pending">Pending</option>
+              <option value="clear">Checked and clear</option>
+              <option value="unsafe">Problem found</option>
+            </select>
+            <p class="field-help">Review local rain, lightning, clouds, and official notices.</p>
+          </div>
+          <div class="retrieve-check">
+            <label><input id="can-retrieve" type="checkbox"> Someone can retrieve the scope if conditions change</label>
+          </div>
+        </form>
+        <div id="night-status" class="notice" role="status" hidden></div>
+        <div id="night-result" aria-live="polite"></div>
+      </section>
+
+      <section id="view-week" aria-labelledby="week-title" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="week-title">Week</h1>
+            <p class="subtle" id="week-context"></p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="button" id="week-download" hidden>Download calendar</button>
+            <button type="button" class="button primary" id="week-refresh" hidden>Run week forecast</button>
+          </div>
+        </div>
+        <div id="week-status" class="notice" role="status" hidden></div>
+        <details id="week-target-details" class="week-target-details" hidden>
+          <summary>Filter by target</summary>
+          <label for="week-target">Catalogue name, ID, or J2000 coordinates</label>
+          <div class="inline-field">
+            <input id="week-target" maxlength="256" placeholder="M 42">
+            <button type="button" class="button ghost" id="week-target-clear">Clear</button>
+          </div>
+        </details>
+        <details id="week-calendar-details" class="week-target-details" hidden>
+          <summary>Calendar options</summary>
+          <div class="inline-field">
+            <label for="week-reminder">Remind me before each window</label>
+            <select id="week-reminder">
+              <option value="">Off</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+            </select>
+          </div>
+          <p class="field-help">Your calendar app handles reminders after you import the file.</p>
+        </details>
+        <div id="week-result"></div>
+      </section>
+
+      <section id="view-review" aria-labelledby="review-title" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="review-title">Review</h1>
+            <p class="subtle" id="review-subtitle"></p>
+          </div>
+          <div class="inline-field review-date" id="review-date-controls" hidden>
+            <label for="review-date">Observing date</label>
+            <input id="review-date" type="date">
+            <button type="button" class="button ghost" id="review-last-night">Last night</button>
+          </div>
+        </div>
+        <div id="review-status" class="notice" role="status" hidden></div>
+        <div id="review-empty"></div>
+        <div id="review-content" class="review-grid" hidden>
+          <form id="review-form" class="panel review-form" aria-labelledby="review-form-title">
+            <div class="section-head">
+              <h2 id="review-form-title">What you saw</h2>
+              <span id="review-observation-state" class="observation-state"></span>
+            </div>
+            <fieldset id="review-observation-fields" aria-labelledby="review-form-title">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="review-session">Imaging session</label>
+                  <select id="review-session" name="session">
+                    <option value="">Choose…</option>
+                    <option value="imaged">Imaged</option>
+                    <option value="skipped">Skipped</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="review-rain">Rain</label>
+                  <select id="review-rain" name="rain" aria-describedby="review-rain-help">
+                    <option value="">Choose…</option>
+                    <option value="rain">Rain observed</option>
+                    <option value="dry">Dry throughout</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                  <p id="review-rain-help" class="field-help">Choose dry only if you have evidence for the full exposure period.</p>
+                </div>
+                <div class="field">
+                  <label for="review-cloud">Cloud</label>
+                  <select id="review-cloud" name="cloud">
+                    <option value="">Choose…</option>
+                    <option value="clear">Clear</option>
+                    <option value="patchy">Patchy</option>
+                    <option value="overcast">Overcast</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="review-dew">Dew</label>
+                  <select id="review-dew" name="dew">
+                    <option value="">Choose…</option>
+                    <option value="none">None</option>
+                    <option value="light">Light</option>
+                    <option value="heavy">Heavy</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="review-comparison">Compared with forecast</label>
+                  <select id="review-comparison" name="comparison">
+                    <option value="">Choose…</option>
+                    <option value="better">Better</option>
+                    <option value="as-expected">As expected</option>
+                    <option value="worse">Worse</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field review-note">
+                <label for="review-notes">Add a note <span class="subtle">(optional)</span></label>
+                <textarea id="review-notes" name="notes" rows="3" maxlength="2000"></textarea>
+              </div>
+              <button type="submit" class="button primary" id="review-save">Save observation</button>
+            </fieldset>
+          </form>
+          <section class="panel" aria-labelledby="review-evidence-title">
+            <div class="section-head"><h2 id="review-evidence-title">Nearby evidence</h2></div>
+            <p class="subtle" id="review-nearby"></p>
+            <details class="review-details">
+              <summary>Forecast and observations</summary>
+              <div id="review-evidence"></div>
+            </details>
+            <div id="review-skill"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-history" aria-labelledby="history-title" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="history-title">History</h1>
+            <p class="subtle" id="history-context"></p>
+          </div>
+          <button type="button" class="button" id="history-refresh" hidden>Refresh history</button>
+        </div>
+        <div id="history-status" class="notice" role="status" hidden></div>
+        <section id="history-index" class="panel" aria-labelledby="history-index-title" hidden>
+          <div class="section-head">
+            <h2 id="history-index-title">Saved reports</h2>
+            <div class="inline-field">
+              <label for="history-date">Observing date</label>
+              <input id="history-date" type="date">
+              <button type="button" class="button ghost" id="history-clear-date">All dates</button>
+            </div>
+          </div>
+          <div id="history-runs"></div>
+        </section>
+        <div id="history-report"></div>
+      </section>
+
+      <section id="view-sites" aria-labelledby="sites-title" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="sites-title">Sites</h1>
+          </div>
+          <div class="toolbar">
+            <label class="button file-button" for="profile-import">Import profile</label>
+            <input id="profile-import" type="file" accept=".json,application/json" class="file-input">
+          </div>
+        </div>
+        <div id="site-status" class="notice" role="status" hidden></div>
+        <div class="site-grid">
+          <section class="panel" aria-labelledby="saved-sites-title">
+            <div class="section-head">
+              <h2 id="saved-sites-title">Saved sites</h2>
+              <button type="button" class="button ghost" id="site-new">New site</button>
+            </div>
+            <div id="site-list"></div>
+          </section>
+          <form id="site-form" class="panel" aria-labelledby="site-form-title">
+            <div class="section-head"><h2 id="site-form-title">New site</h2></div>
+            <div class="field-grid">
+              <div class="field"><label for="site-name">Site name</label><input id="site-name" name="location" required maxlength="100" placeholder="Back garden"></div>
+              <div class="field"><label for="site-id">Site ID</label><input id="site-id" name="site_id" required maxlength="64" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="back-garden" aria-describedby="site-id-help"><p id="site-id-help" class="field-help">Lowercase letters, digits, or single hyphens.</p></div>
+              <div class="field"><label for="site-latitude">Latitude (°)</label><input id="site-latitude" name="latitude" type="number" step="any" min="-90" max="90" required placeholder="-33.87"></div>
+              <div class="field"><label for="site-longitude">Longitude (°)</label><input id="site-longitude" name="longitude" type="number" step="any" min="-180" max="180" required placeholder="151.21"></div>
+              <div class="field"><label for="site-zone">IANA time zone</label><input id="site-zone" name="timezone" required placeholder="Australia/Sydney"></div>
+              <div class="field"><label for="site-preset">Weather preset</label><select id="site-preset" name="provider_preset"><option value="global">Global forecast</option><option value="catania">Catania local sources</option></select></div>
+              <div class="field"><label for="site-setup">Evening setup</label><input id="site-setup" name="setup" type="time" required value="18:00"></div>
+              <div class="field"><label for="site-retrieve">Morning retrieval</label><input id="site-retrieve" name="retrieve" type="time" required value="07:00"></div>
+              <div class="field" id="site-daily-field" hidden><label for="site-daily-report">Daily forecast</label><input id="site-daily-report" name="daily_report_at" type="time" aria-describedby="site-daily-help"><p id="site-daily-help" class="field-help">Uses the site’s time zone. Leave blank for on-demand forecasts.</p></div>
+              <div class="field" id="site-morning-field" hidden><label for="site-morning-review">Morning review</label><input id="site-morning-review" name="morning_review_at" type="time" aria-describedby="site-morning-help"><p id="site-morning-help" class="field-help">Collects nearby evidence for the previous night at this local time. Leave blank to turn off collection.</p></div>
+              <p id="site-morning-unavailable" class="field-help" hidden>Automatic morning review is available for Catania sites.</p>
+            </div>
+            <details class="site-settings" id="site-skyline-settings">
+              <summary>Skyline</summary>
+              <p class="field-help">Measure from the telescope. Use azimuths from 0° to below 360°, clockwise from true north.</p>
+              <div class="toolbar skyline-toolbar">
+                <label class="button file-button" for="horizon-import">Import .hrz</label>
+                <input id="horizon-import" type="file" accept=".hrz,.txt,text/plain" class="file-input">
+                <button type="button" class="button" id="horizon-preview">Preview</button>
+                <button type="button" class="button" id="horizon-export" disabled>Download .hrz</button>
+              </div>
+              <p id="horizon-count" class="field-help" aria-live="polite">No lower skyline points.</p>
+              <details id="trace-phone" class="skyline-editor">
+                <summary>Trace with phone</summary>
+                <p class="field-help">Stand where the telescope sits. Hold the phone in portrait and sight along the rear camera direction.</p>
+                <button type="button" class="button" id="trace-start">Enable motion sensors</button>
+                <div id="trace-controls" hidden>
+                  <div class="field trace-bearing">
+                    <label for="trace-bearing">Known true bearing (°)</label>
+                    <input id="trace-bearing" type="number" step="any" min="0" max="360" placeholder="0 is true north">
+                    <p class="field-help">Sight a landmark with a known bearing. Keep the phone still and tilt its top slightly to one side if needed.</p>
+                  </div>
+                  <div class="toolbar">
+                    <button type="button" class="button" id="trace-calibrate">Calibrate</button>
+                    <button type="button" class="button" id="trace-add" disabled>Add lower point</button>
+                    <button type="button" class="button ghost" id="trace-stop">Stop</button>
+                  </div>
+                  <p id="trace-reading" class="field-help"></p>
+                </div>
+                <p id="trace-message" class="field-help" role="status"></p>
+              </details>
+              <fieldset class="skyline-editor">
+                <legend>Lower skyline</legend>
+                <p class="field-help">Use at least two points or leave it empty for the default altitude floor. .hrz files contain the lower skyline.</p>
+                <div class="skyline-points" id="skyline-lower"></div>
+                <div class="toolbar skyline-actions">
+                  <button type="button" class="button" data-skyline-add="skyline-lower">Add lower point</button>
+                  <button type="button" class="button ghost" data-skyline-clear="skyline-lower" disabled>Clear lower points</button>
+                </div>
+              </fieldset>
+              <div class="field skyline-margin">
+                <label for="skyline-margin">Clearance above lower skyline (°)</label>
+                <input id="skyline-margin" type="number" step="any" min="0" max="90" placeholder="0">
+              </div>
+              <fieldset class="skyline-editor">
+                <legend>Ceiling <span class="subtle">(optional)</span></legend>
+                <p class="field-help">Use at least two points to model an overhead obstruction such as an eave.</p>
+                <div class="skyline-points" id="skyline-upper"></div>
+                <div class="toolbar skyline-actions">
+                  <button type="button" class="button" data-skyline-add="skyline-upper">Add ceiling point</button>
+                  <button type="button" class="button ghost" data-skyline-clear="skyline-upper" disabled>Clear ceiling points</button>
+                </div>
+              </fieldset>
+              <div id="horizon-graphic"></div>
+            </details>
+            <details class="site-settings" id="site-rig-settings">
+              <summary>Imaging rig</summary>
+              <p class="field-help">Optional. Enter the focal length and both sensor dimensions for framing. Leave all fields blank to remove the rig.</p>
+              <div class="field-grid rig-fields">
+                <div class="field"><label for="rig-focal-length">Focal length (mm)</label><input id="rig-focal-length" type="number" step="any" min="0"></div>
+                <div class="field"><label for="rig-sensor-width">Sensor width (mm)</label><input id="rig-sensor-width" type="number" step="any" min="0"></div>
+                <div class="field"><label for="rig-sensor-height">Sensor height (mm)</label><input id="rig-sensor-height" type="number" step="any" min="0"></div>
+                <div class="field"><label for="rig-pixel-size">Pixel size (µm, optional)</label><input id="rig-pixel-size" type="number" step="any" min="0"></div>
+                <div class="field"><label for="rig-angle">Position angle (°, optional)</label><input id="rig-angle" type="number" step="any" placeholder="0"></div>
+              </div>
+              <details class="rig-presets">
+                <summary>Rig presets</summary>
+                <div class="field">
+                  <label for="rig-preset">Saved rig</label>
+                  <select id="rig-preset"></select>
+                </div>
+                <div class="toolbar">
+                  <button type="button" class="button" id="rig-preset-apply" disabled>Use preset</button>
+                  <button type="button" class="button ghost" id="rig-preset-remove" disabled>Remove preset</button>
+                </div>
+                <div class="field rig-preset-name">
+                  <label for="rig-preset-name">Preset name</label>
+                  <input id="rig-preset-name" maxlength="64">
+                </div>
+                <button type="button" class="button" id="rig-preset-save">Save current rig as preset</button>
+                <p id="rig-preset-status" class="field-help" role="status"></p>
+              </details>
+            </details>
+            <p class="field-help privacy-note">Live forecasts send this site’s coordinates to the weather providers.</p>
+            <button type="submit" class="button primary" id="site-save">Save site</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

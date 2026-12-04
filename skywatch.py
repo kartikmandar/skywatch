@@ -3,8 +3,8 @@
 
 from pathlib import Path
 
-from skywatch_app.cli import main
+from skywatch_app.cli import entrypoint, main
 
 
 if __name__ == "__main__":
-    main(source_dir=Path(__file__).resolve().parent)
+    raise SystemExit(entrypoint(source_dir=Path(__file__).resolve().parent))

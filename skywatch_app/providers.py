@@ -12,7 +12,7 @@ from .planning import valid
 FEED_ERRORS = (OSError, ValueError, TypeError, KeyError, IndexError, RuntimeError)
 
 
-def get_data(config, exposure, bedtime, now):
+def get_data(config, exposure, bedtime, now, *, local_checks=True):
     models = {key: domain for key, (_, domain) in sources.forecast_models(config).items()}
     if "icon_eu" in models and now.astimezone(UTC).date() >= date(2026, 11, 30):
         models["icon_eu"] = "dwd_icon_eu_native"
@@ -20,7 +20,7 @@ def get_data(config, exposure, bedtime, now):
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         jobs = {"models": pool.submit(sources.forecast, config, exposure)}
-        if sources.uses_local_weather(config):
+        if local_checks and sources.uses_local_weather(config):
             jobs.update({
                 "radar": pool.submit(radar.radar_status, config, bedtime),
                 "Sicily bulletin": pool.submit(sources.sicily_bulletin),

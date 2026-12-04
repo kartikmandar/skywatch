@@ -2,9 +2,8 @@
 
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 
-from . import cli, history, planning, sources
+from . import planning, service, sources
 
 
 SYDNEY_NOW = datetime(2026, 8, 12, 7, tzinfo=UTC)
@@ -29,23 +28,7 @@ def clear_forecast(exposure, now, models):
 
 
 def main(output_dir=None):
-    args = SimpleNamespace(
-        mode="report", site=SYDNEY_PROFILE,
-        retrieve=None, rain_limit=None, checks="pending", can_retrieve=False,
-    )
-    config = cli.load_config(args)
-    night, exposure = planning.exposure_window(SYDNEY_NOW, config, bedtime=False)
-    data = clear_forecast(exposure, SYDNEY_NOW, sources.forecast_models(config))
-    chart = None
-    if output_dir is not None:
-        output_dir.mkdir(parents=True, exist_ok=True)
-        chart = output_dir / "forecast.png"
-    report, _ = cli.make_report(args, config, night, exposure, SYDNEY_NOW, data, {},
-                                chart_path=chart, synthetic=True)
-    report = "**Offline demo using synthetic weather.**\n\n" + report
-    if output_dir is not None:
-        history.atomic_write(output_dir / "report.md", report)
-    print(report, end="")
+    print(service.run_demo(output_dir=output_dir).markdown, end="")
 
 
 if __name__ == "__main__":

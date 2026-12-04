@@ -1,7 +1,23 @@
-include README.md INSTALL.md THIRD_PARTY.md CHANGELOG.md CONTRIBUTING.md LICENSE requirements.txt
+include Dockerfile compose.yaml .dockerignore
+include README.md INSTALL.md WEB-DESKTOP-PLAN.md SELF-HOST.md THIRD_PARTY.md CHANGELOG.md CONTRIBUTING.md LICENSE requirements.txt
 include config.json skywatch.py demo_replay.py
 include test_astronomy.py test_providers.py test_replays.py test_skywatch.py
-include tools/check_distributions.py
+include test_advisories.py test_calibration.py test_capture.py test_framing.py test_horizons.py test_weekly.py
+include test_allsky.py test_alpaca.py test_alpaca_monitor.py test_capture_web.py test_equipment.py test_fits_web.py
+include test_alpaca_rehearsal.py test_enclosure_rehearsal.py test_v3_shutter_rehearsal.py
+include test_nina_alpaca_relay.py
+include test_history_portability.py test_observatory.py test_target_detail.py test_target_week.py test_web.py test_web_advisory.py test_web_models.py
+include test_alert_radar.py test_alert_worker.py test_weather_alerts.py test_web_push.py test_xisf_web.py
+include test_horizon_trace.cjs test_xisf_metadata.mjs
+include tools/check_distributions.py tools/smoke_distribution.py tools/sync_hosted_reports.py tools/pull_hosted_report.py
+include tools/nina_alpaca_relay.py tools/nina_simulator_sequence.json tools/nina_weather_rehearsal.py tools/nina_windows_setup.py
+include desktop/.gitignore desktop/README.md desktop/make-macos-preview.sh
+include desktop/package.json desktop/package-lock.json desktop/shell-icon.png
+include desktop/src-tauri/Cargo.toml desktop/src-tauri/Cargo.lock desktop/src-tauri/build.rs desktop/src-tauri/tauri.conf.json
+recursive-include desktop/python *.py
+recursive-include desktop/shell *.html *.css *.js
+recursive-include desktop/src-tauri/src *.rs
+recursive-include desktop/src-tauri/icons *.png *.ico *.icns
 prune .venv
 prune reports
 prune private

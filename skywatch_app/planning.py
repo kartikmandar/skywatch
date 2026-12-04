@@ -85,8 +85,9 @@ def solar_crossing(site, sun, after, *, rises):
         return None
 
 
-def astronomical_night(night, config):
+def astronomical_night(night, config, *, sun_altitude=-18):
     site = observer(config)
+    site.horizon = str(sun_altitude)
     zone = ZoneInfo(config["timezone"])
     noon = datetime.combine(night, time(12), zone).astimezone(UTC)
     next_noon = datetime.combine(night + timedelta(days=1), time(12), zone).astimezone(UTC)
@@ -151,6 +152,15 @@ def likelihoods(data, ends, config):
     for key, (name, count) in ENSEMBLES.items():
         estimates[name] = sample_ensemble(data.get(key, {}), ends, count, config["ensemble_wet_hour_mm"])
     return estimates
+
+
+def hourly_weather(data, exposure, config):
+    ends = list(hour_ends(*exposure))
+    estimates = likelihoods(data, ends, config)
+    samples = sample_models(data.get("models", {}), ends, config)
+    hours = [(end, summarize_hour(rows, [by_hour[index] for _, by_hour in estimates.values()], config))
+             for index, (end, rows) in enumerate(zip(ends, samples))]
+    return hours, estimates
 
 
 def summarize_hour(samples, probabilities, config):
